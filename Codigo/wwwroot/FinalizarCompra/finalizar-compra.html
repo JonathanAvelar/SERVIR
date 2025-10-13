@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finalizar Pedido - Servir</title>
+    <style>
+        
+        body {
+            font-family: sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+            button:hover {
+                background-color: #218838;
+            }
+
+        #mensagem-sucesso {
+            display: none;
+            text-align: center;
+            color: #155724;
+            background-color: #d4edda;
+            padding: 1rem;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="container-formulario">
+            <h1>Finalizar Pedido</h1>
+            <form id="checkout-form">
+                <div class="form-group">
+                    <label for="endereco">Endereço Completo para Entrega</label>
+                    <input type="text" id="endereco" placeholder="Rua, Número, Bairro e Ponto de Referência" required>
+                </div>
+                <div class="form-group">
+                    <label>Forma de Pagamento (na entrega)</label>
+                    <div>
+                        <input type="radio" id="dinheiro" name="forma-pagamento" value="Dinheiro" checked>
+                        <label for="dinheiro" style="display: inline;">Dinheiro</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="cartao" name="forma-pagamento" value="Cartão">
+                        <label for="cartao" style="display: inline;">Cartão de Crédito/Débito</label>
+                    </div>
+                </div>
+                <button type="submit">Confirmar Pedido</button>
+            </form>
+        </div>
+
+        <div id="mensagem-sucesso">
+            <h2>✅ Pedido Confirmado!</h2>
+            <p>Seu pedido foi recebido e já está sendo preparado. Obrigado por escolher o Servir!</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkoutForm = document.getElementById('checkout-form');
+
+            checkoutForm.addEventListener('submit', async (event) => {
+               
+                event.preventDefault();
+
+                
+                const endereco = document.getElementById('endereco').value;
+                const formaPagamento = document.querySelector('input[name="forma-pagamento"]:checked').value;
+
+               
+                const itensDoCarrinho = obterItensDoCarrinhoParaApi();
+
+                if (!itensDoCarrinho || itensDoCarrinho.length === 0) {
+                    alert('Seu carrinho está vazio!');
+                    return;
+                }
+
+               
+                const dadosParaApi = {
+                    enderecoEntrega: endereco,
+                    formaPagamento: formaPagamento,
+                    itens: itensDoCarrinho
+                };
+
+                
+                try {
+                    
+                    const token = localStorage.getItem('seu_token_jwt');
+
+                    const response = await fetch('/api/pedido/finalizar', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(dadosParaApi)
+                    });
+                    if (!response.ok) {
+                        
+                        const erro = await response.json();
+                        throw new Error(erro.message || 'Não foi possível finalizar o pedido.');
+                    }
+
+                    const resultado = await response.json();
+                    console.log('Pedido criado com sucesso:', resultado);
+
+                   
+                    document.getElementById('container-formulario').style.display = 'none';
+                    document.getElementById('mensagem-sucesso').style.display = 'block';
+
+                   
+                    localStorage.removeItem('carrinho'); 
+
+                } catch (error) {
+                    console.error('Erro ao finalizar pedido:', error);
+                    alert(`Erro: ${error.message}`);
+                }
+            });
+
+          
+            function obterItensDoCarrinhoParaApi() {
+                
+                const carrinhoSalvo = localStorage.getItem('carrinho');
+                if (!carrinhoSalvo) {
+                    return [];
+                }
+
+                const itens = JSON.parse(carrinhoSalvo);
+
+               
+                return itens.map(item => ({
+                    produtoId: item.produtoId, 
+                    quantidade: item.quantidade
+                }));
+            }
+        });
+    </script>
+</body>
+</html>
