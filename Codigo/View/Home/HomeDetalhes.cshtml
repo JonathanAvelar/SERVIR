@@ -1,0 +1,94 @@
+@model Servir.Models.Produto
+
+@{
+    ViewData["Title"] = Model.Nome;
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6">
+            @if (!string.IsNullOrEmpty(Model.ImagemUrl))
+            {
+                <img src="@Model.ImagemUrl" alt="@Model.Nome" class="img-fluid rounded shadow" style="max-width: 100%;">
+            }
+            else
+            {
+                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 400px;">
+                    <span class="text-muted">Imagem não disponível</span>
+                </div>
+            }
+        </div>
+        <div class="col-md-6">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index">Cardápio</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index" asp-route-categoria="@Model.Categoria">@Model.Categoria</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.Nome</li>
+                </ol>
+            </nav>
+
+            <h1 class="mb-2">@Model.Nome</h1>
+            <p class="text-muted mb-3">@Model.Categoria</p>
+
+            <h3 class="text-primary mb-4">R$ @Model.Preco.ToString("F2")</h3>
+
+            <div class="mb-4">
+                <h5>Descrição</h5>
+                <p>@Model.Descricao</p>
+            </div>
+
+            @if (Model.EstoqueQuantidade > 0)
+            {
+                <div class="d-flex align-items-center mb-4">
+                    <div class="input-group me-3" style="width: 130px;">
+                        <button class="btn btn-outline-secondary" type="button" id="decreaseQuantity">-</button>
+                        <input type="number" class="form-control text-center" id="quantity" value="1" min="1" max="@Model.EstoqueQuantidade">
+                        <button class="btn btn-outline-secondary" type="button" id="increaseQuantity">+</button>
+                    </div>
+                    <button class="btn btn-primary" id="addToCart">
+                        <i class="bi bi-cart-plus"></i> Adicionar ao Carrinho
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning">
+                    Produto temporariamente indisponível
+                </div>
+            }
+
+            <a asp-action="Index" class="btn btn-outline-secondary mt-3">
+                <i class="bi bi-arrow-left"></i> Voltar para o Cardápio
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Controle de quantidade
+            $("#decreaseQuantity").click(function() {
+                var value = parseInt($("#quantity").val());
+                if (value > 1) {
+                    $("#quantity").val(value - 1);
+                }
+            });
+
+            $("#increaseQuantity").click(function() {
+                var value = parseInt($("#quantity").val());
+                var max = parseInt($("#quantity").attr("max"));
+                if (value < max) {
+                    $("#quantity").val(value + 1);
+                }
+            });
+
+            // Adicionar ao carrinho (implementação básica)
+            $("#addToCart").click(function() {
+                var quantity = $("#quantity").val();
+                alert("Produto adicionado ao carrinho: " + quantity + " unidade(s)");
+                // Aqui você implementaria a lógica real para adicionar ao carrinho
+            });
+        });
+    </script>
+}

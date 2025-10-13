@@ -1,0 +1,54 @@
+@model Servir.Models.Produto
+
+@{
+    ViewData["Title"] = "Criar Produto";
+}
+
+<h1>Criar Novo Produto</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-8">
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="alert alert-danger">
+                @ViewBag.ErrorMessage
+            </div>
+        }
+
+        <form action="/Produtos/Create" method="post">
+            <div class="form-group mb-3">
+                <label for="Nome">Nome</label>
+                <input type="text" id="Nome" name="Nome" class="form-control" required />
+            </div>
+            <div class="form-group mb-3">
+                <label for="Descricao">Descrição</label>
+                <textarea id="Descricao" name="Descricao" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="form-group mb-3">
+                <label for="Preco">Preço</label>
+                <input type="number" id="Preco" name="Preco" class="form-control" step="0.01" min="0.01" required />
+            </div>
+            <div class="form-check mb-3">
+                <input type="checkbox" id="Disponivel" name="Disponivel" class="form-check-input" checked />
+                <label for="Disponivel" class="form-check-label">Disponível</label>
+            </div>
+            <div class="form-group mb-3">
+                <label for="Categoria">Categoria</label>
+                <input type="text" id="Categoria" name="Categoria" class="form-control" required />
+            </div>
+            <div class="form-group mb-3">
+                <label for="EstoqueQuantidade">Quantidade em Estoque</label>
+                <input type="number" id="EstoqueQuantidade" name="EstoqueQuantidade" class="form-control" min="0" value="0" />
+            </div>
+            <div class="form-group mb-3">
+                <label for="ImagemUrl">URL da Imagem</label>
+                <input type="text" id="ImagemUrl" name="ImagemUrl" class="form-control" />
+            </div>
+            <div class="form-group mb-3">
+                <input type="submit" value="Criar" class="btn btn-primary" />
+                <a href="/Produtos" class="btn btn-secondary">Voltar para Lista</a>
+            </div>
+        </form>
+    </div>
+</div>
